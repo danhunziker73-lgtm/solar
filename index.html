@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sola - Balkonkraftwerk Solar-Ertrag & Verschattungs-Rechner</title>
+    <meta name="description" content="Ermittle den Ertrag deiner Solaranlage (Balkonkraftwerk) direkt über Fotos. Analysiere Verschattung und optimiere Ausrichtung und Neigung interaktiv im Browser.">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- Header Area -->
+    <header>
+        <div class="logo-container">
+            <div class="logo-icon" id="header-logo">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7M12,2A1,1 0 0,1 13,3V5A1,1 0 0,1 11,5V3A1,1 0 0,1 12,2M12,19A1,1 0 0,1 13,20V22A1,1 0 0,1 11,22V20A1,1 0 0,1 12,19M19.07,4.93A1,1 0 0,1 19.78,5.22L21.19,6.63A1,1 0 0,1 21.19,8.04L20.48,8.75A1,1 0 0,1 19.07,8.75L17.66,7.34A1,1 0 0,1 17.66,5.93L18.37,5.22A1,1 0 0,1 19.07,4.93M4.93,19.07A1,1 0 0,1 5.63,19.36L7.04,20.78A1,1 0 0,1 5.63,22.19L4.22,20.78A1,1 0 0,1 4.22,19.36L4.93,19.07M22,12A1,1 0 0,1 21,13H19A1,1 0 0,1 19,11H21A1,1 0 0,1 22,12M5,12A1,1 0 0,1 4,13H2A1,1 0 0,1 2,11H4A1,1 0 0,1 5,12M19.07,19.07A1,1 0 0,1 19.07,20.48L17.66,21.89A1,1 0 0,1 16.25,21.89L15.54,21.19A1,1 0 0,1 15.54,19.78L16.95,18.37A1,1 0 0,1 18.37,18.37L19.07,19.07M4.93,4.93A1,1 0 0,1 6.34,4.93L7.75,6.34A1,1 0 0,1 6.34,7.75L4.93,6.34A1,1 0 0,1 4.22,4.93L4.93,4.93Z" />
+                </svg>
+            </div>
+            <div class="logo-text">Sola</div>
+            <span class="logo-badge">Verschattungs-Planer</span>
+        </div>
+        <div style="display: flex; gap: 0.75rem;">
+            <button class="github-btn" id="info-trigger" title="Bedienungsanleitung öffnen">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                </svg>
+                Anleitung
+            </button>
+            <a href="https://github.com" target="_blank" class="github-btn" id="github-link">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+                </svg>
+                GitHub
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Grid -->
+    <main class="app-container">
+        
+        <!-- Left Side: Config panels -->
+        <section class="glass-card" style="display: flex; flex-direction: column; gap: 1.5rem;" aria-label="Systemkonfiguration">
+            <h2 class="card-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                    <line x1="8" y1="21" x2="16" y2="21"></line>
+                    <line x1="12" y1="17" x2="12" y2="21"></line>
+                </svg>
+                1. System-Konfiguration
+            </h2>
+
+            <!-- Solar panel capacity -->
+            <div class="control-group">
+                <div class="control-label">
+                    <span>Peak-Leistung der Anlage (Wp)</span>
+                    <span class="control-value" id="val-wp">800 W</span>
+                </div>
+                <input type="range" id="input-wp" min="200" max="2000" step="50" value="800" aria-label="Systemleistung in Watt Peak">
+            </div>
+
+            <!-- Orientation & Azimuth -->
+            <div class="control-group">
+                <div class="control-label">
+                    <span>Ausrichtung (Azimut)</span>
+                    <span class="control-value" id="val-azimuth">180° (Süden)</span>
+                </div>
+                <input type="range" id="input-azimuth" min="0" max="360" step="5" value="180" aria-label="Ausrichtung in Grad">
+            </div>
+
+            <!-- Panel Tilt Angle -->
+            <div class="control-group">
+                <div class="control-label">
+                    <span>Neigungswinkel (Tilt)</span>
+                    <span class="control-value" id="val-tilt">30°</span>
+                </div>
+                <input type="range" id="input-tilt" min="0" max="90" step="5" value="30" aria-label="Neigungswinkel in Grad">
+            </div>
+
+            <!-- Economic variables -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;">
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>Strompreis</span>
+                        <span class="control-value" id="val-price">0.35 €</span>
+                    </div>
+                    <input type="range" id="input-price" min="0.10" max="0.60" step="0.01" value="0.35" aria-label="Strompreis pro Kilowattstunde">
+                </div>
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>Eigenverbrauch</span>
+                        <span class="control-value" id="val-consumption">80%</span>
+                    </div>
+                    <input type="range" id="input-consumption" min="30" max="100" step="5" value="80" aria-label="Eigenverbrauchsquote in Prozent">
+                </div>
+            </div>
+
+            <!-- Location Settings -->
+            <div class="control-group">
+                <div class="control-label">
+                    <span>Standort (Koordinaten)</span>
+                </div>
+                <div class="lat-lng-grid">
+                    <div class="control-group" style="margin-bottom: 0;">
+                        <span class="control-label" style="font-size: 0.75rem; margin-bottom: 0.25rem;">Breitengrad (Lat)</span>
+                        <input type="number" id="input-lat" step="0.01" value="50.11" style="width:100%; background:rgba(255,255,255,0.05); border:1px solid var(--border-color); border-radius:0.375rem; padding:0.4rem; color:#fff;" aria-label="Breitengrad">
+                    </div>
+                    <div class="control-group" style="margin-bottom: 0;">
+                        <span class="control-label" style="font-size: 0.75rem; margin-bottom: 0.25rem;">Längengrad (Lng)</span>
+                        <input type="number" id="input-lng" step="0.01" value="8.68" style="width:100%; background:rgba(255,255,255,0.05); border:1px solid var(--border-color); border-radius:0.375rem; padding:0.4rem; color:#fff;" aria-label="Längengrad">
+                    </div>
+                </div>
+                <button class="action-btn geo-btn" id="btn-geolocation" style="margin-top:0.75rem;" title="Standort über Browser ermitteln">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    Standort automatisch bestimmen
+                </button>
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 0.5rem 0;">
+
+            <!-- Camera & Canvas Calibration -->
+            <h3 style="font-size: 1.05rem; margin-bottom: 0.25rem; display: flex; align-items: center; gap: 0.5rem;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                    <circle cx="12" cy="13" r="4"></circle>
+                </svg>
+                Foto-Kalibrierung & Ausrichtung
+            </h3>
+            
+            <div class="control-group">
+                <div class="control-label">
+                    <span>Kamera-Blickwinkel (FOV)</span>
+                    <span class="control-value" id="val-fov">75°</span>
+                </div>
+                <input type="range" id="input-fov" min="40" max="110" step="5" value="75" aria-label="Kamera-Blickwinkel in Grad">
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;">
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>Foto-Azimut (Zentrierung)</span>
+                        <span class="control-value" id="val-cam-az">180°</span>
+                    </div>
+                    <input type="range" id="input-cam-az" min="0" max="360" step="5" value="180" aria-label="Foto-Azimut Offset">
+                </div>
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>Foto-Neigung (Zentrierung)</span>
+                        <span class="control-value" id="val-cam-el">0°</span>
+                    </div>
+                    <input type="range" id="input-cam-el" min="-45" max="45" step="2" value="0" aria-label="Foto-Neigung Offset">
+                </div>
+            </div>
+
+            <!-- Device sensors alignment helper -->
+            <div class="instructions-box">
+                <strong>💡 Live-Ausrichtung vor Ort:</strong>
+                Lege dein Smartphone flach auf das Solarpanel oder richte es in Panel-Richtung aus. Tippe unten auf die Tasten, um Azimut und Neigung über die Handy-Sensoren einzulesen.
+                <div class="align-row">
+                    <button class="action-btn secondary-btn align-btn" id="btn-read-compass" title="Kompass des Handys abfragen">
+                        🧭 Azimut einlesen
+                    </button>
+                    <button class="action-btn secondary-btn align-btn" id="btn-read-tilt" title="Neigungssensor des Handys abfragen">
+                        📐 Neigung einlesen
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Right Side: Interactive Shading & Dashboard -->
+        <section style="display: flex; flex-direction: column; gap: 2rem;">
+            
+            <!-- Shading Canvas -->
+            <div class="glass-card" id="canvas-card" style="padding: 1rem;">
+                <h2 class="card-title" style="margin-bottom: 1rem; border: none; padding-bottom: 0;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                        <path d="M2 12h20"></path>
+                    </svg>
+                    2. Sonnenbahn & Verschattung (Solar Pathfinder)
+                </h2>
+
+                <div class="canvas-wrapper" id="drop-zone">
+                    <!-- Placeholder UI when no image uploaded -->
+                    <div class="canvas-placeholder" id="placeholder-ui">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                            <polyline points="21 15 16 10 5 21"></polyline>
+                        </svg>
+                        <div>
+                            <p style="font-weight: 600; color: var(--text-primary); font-size: 1.05rem;">Foto hochladen oder hierher ziehen</p>
+                            <p style="font-size: 0.8rem; margin-top: 0.25rem;">(Blickrichtung aus Sicht der Solarzellen nach Süden/Himmel)</p>
+                        </div>
+                        <input type="file" id="file-input" accept="image/*" style="display: none;">
+                        <button class="action-btn secondary-btn" style="width: auto; font-size: 0.85rem;" onclick="document.getElementById('file-input').click()">Datei auswählen</button>
+                    </div>
+
+                    <!-- Main Drawing Area -->
+                    <div class="canvas-container" id="canvas-container">
+                        <canvas id="photo-canvas"></canvas>
+                        <canvas id="mask-canvas"></canvas>
+                        <canvas id="overlay-canvas"></canvas>
+                    </div>
+                </div>
+
+                <!-- Canvas Toolbar -->
+                <div class="canvas-toolbar">
+                    <div class="tool-group">
+                        <button class="tool-btn active" id="tool-brush" title="Schatten zeichnen (Pinsel)">
+                            🖌️
+                        </button>
+                        <button class="tool-btn" id="tool-eraser" title="Schatten radieren">
+                            🧽
+                        </button>
+                        <div class="brush-size-container">
+                            <span>Größe:</span>
+                            <input type="range" id="input-brush-size" min="10" max="80" value="30" class="brush-size-slider" aria-label="Pinselgröße">
+                        </div>
+                    </div>
+                    <div class="tool-group">
+                        <button class="action-btn secondary-btn" id="btn-undo" style="padding: 0.3rem 0.6rem; font-size: 0.8rem; width: auto;" title="Letzten Strich rückgängig machen">
+                            ↩️ Rückgängig
+                        </button>
+                        <button class="action-btn secondary-btn" id="btn-clear-mask" style="padding: 0.3rem 0.6rem; font-size: 0.8rem; width: auto; color: var(--color-red);" title="Verschattungsmaske löschen">
+                            🗑️ Zurücksetzen
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI Dashboard -->
+            <div class="glass-card">
+                <h2 class="card-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="20" x2="18" y2="10"></line>
+                        <line x1="12" y1="20" x2="12" y2="4"></line>
+                        <line x1="6" y1="20" x2="6" y2="14"></line>
+                    </svg>
+                    3. Ertrags-Analyse
+                </h2>
+
+                <div class="results-grid">
+                    <!-- KPI Annual Yield -->
+                    <div class="kpi-card highlight-solar">
+                        <div class="kpi-label">Jahresertrag</div>
+                        <div class="kpi-value" id="kpi-yield">0 kWh</div>
+                        <div class="kpi-meta" id="kpi-yield-sub">Optimal: 0 kWh</div>
+                        <div class="kpi-meta" id="kpi-shading-loss" style="color: var(--color-solar-orange); font-weight: 600; margin-top: 0.25rem;">0% Einbuße</div>
+                    </div>
+                    <!-- KPI Financial Savings -->
+                    <div class="kpi-card highlight-green">
+                        <div class="kpi-label">Ersparnis / Jahr</div>
+                        <div class="kpi-value" id="kpi-savings">0,00 €</div>
+                        <div class="kpi-meta" id="kpi-savings-sub">bei 80% Eigenverbrauch</div>
+                    </div>
+                    <!-- KPI Amortisation -->
+                    <div class="kpi-card">
+                        <div class="kpi-label">Amortisation</div>
+                        <div class="kpi-value" id="kpi-payback">0,0 Jahre</div>
+                        <div class="kpi-meta">Investition: ca. 450 €</div>
+                    </div>
+                    <!-- KPI CO2 Offset -->
+                    <div class="kpi-card highlight-green">
+                        <div class="kpi-label">CO₂-Einsparung</div>
+                        <div class="kpi-value" id="kpi-co2">0 kg</div>
+                        <div class="kpi-meta">pro Jahr (380g/kWh)</div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="charts-section">
+                    <div class="chart-tabs">
+                        <button class="chart-tab active" id="tab-daily" aria-controls="chart-hourly" aria-selected="true">Tagesverlauf (Stunden)</button>
+                        <button class="chart-tab" id="tab-monthly" aria-controls="chart-month" aria-selected="false">Monatsübersicht (kWh)</button>
+                    </div>
+
+                    <!-- Hourly typical day curves -->
+                    <div id="chart-hourly-container">
+                        <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem; justify-content: flex-end;">
+                            <select id="season-selector" style="background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: #fff; border-radius: 0.25rem; padding: 0.25rem 0.5rem; font-size: 0.75rem;" aria-label="Jahreszeit auswählen">
+                                <option value="summer">☀️ Sommer (Juni)</option>
+                                <option value="spring">🌱 Frühling (März)</option>
+                                <option value="autumn">🍁 Herbst (September)</option>
+                                <option value="winter">❄️ Winter (Dezember)</option>
+                            </select>
+                        </div>
+                        <div class="svg-chart-container" id="hourly-chart-wrapper">
+                            <!-- Rendered dynamically by script -->
+                        </div>
+                    </div>
+
+                    <!-- Monthly cumulative bar chart -->
+                    <div id="chart-monthly-container" style="display: none;">
+                        <div class="svg-chart-container" id="monthly-chart-wrapper">
+                            <!-- Rendered dynamically by script -->
+                        </div>
+                    </div>
+
+                    <!-- Chart legend -->
+                    <div class="chart-legend">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: rgba(245, 158, 11, 0.2); border: 1.5px dashed var(--color-solar-yellow);"></div>
+                            <span>Potenzial (Ungeschattet)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: var(--color-primary-grad);"></div>
+                            <span>Effektiver Ertrag (Geschattet)</span>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Information / FAQ Modal Guide -->
+    <div class="info-modal" id="guide-modal" role="dialog" aria-modal="true" aria-labelledby="modal-headline">
+        <div class="modal-content">
+            <button class="modal-close" id="guide-close-btn" aria-label="Schließen">&times;</button>
+            <h2 class="modal-title" id="modal-headline">Bedienungsanleitung: Sola Ertragsplaner</h2>
+            
+            <div class="modal-body">
+                <h4>1. Richtiges Foto aufnehmen</h4>
+                <ul>
+                    <li>Stelle dich dorthin, wo deine Solarmodule montiert werden sollen (z.B. Balkongeländer).</li>
+                    <li>Halte dein Smartphone <strong>senkrecht</strong> (90° Neigung) und fotografiere geradeaus in Richtung Himmel/Horizont, in der Ausrichtung, in der die Panels zeigen werden (z.B. Süden).</li>
+                    <li>Stelle sicher, dass Hindernisse wie Bäume, Hausdächer oder Balkone über dir im Bild zu sehen sind.</li>
+                </ul>
+
+                <h4>2. Foto im Simulator ausrichten</h4>
+                <ul>
+                    <li>Lade das Bild in die Box hoch.</li>
+                    <li>Passe den <strong>Kamera-Blickwinkel (FOV)</strong> an, damit die überlagerten Linien stimmen (Handys haben oft 70°-80° FOV, Weitwinkel 90°-100°).</li>
+                    <li>Verwende die Schieberegler <strong>Foto-Azimut</strong> und <strong>Foto-Neigung</strong>, um den Mittelpunkt des Fotos exakt mit der Himmelsrichtung deines Solarpanels auszurichten.</li>
+                </ul>
+
+                <h4>3. Hindernisse markieren (Verschattung zeichnen)</h4>
+                <ul>
+                    <li>Nutze das <strong>Pinsel-Symbol</strong> unter dem Bild.</li>
+                    <li>Übermale direkt auf dem Foto alle Flächen, die Sonnenlicht blockieren (Häuser, Baumkronen, Geländer, Decken).</li>
+                    <li>Der Rechner berechnet live, zu welchen Uhrzeiten die Sonne hinter diesen Hindernissen verschwindet und zieht diesen Ertrag ab!</li>
+                </ul>
+
+                <h4>4. Ergebnisse verstehen</h4>
+                <ul>
+                    <li><strong>Gelbe Linien auf dem Foto:</strong> Zeigen die Sonnenbahn für Sommer (oben), Frühjahr/Herbst (Mitte) und Winter (unten).</li>
+                    <li><strong>KPI-Karten:</strong> Zeigen dir sofort deinen Jahresertrag und den Verlust durch Schatten.</li>
+                    <li><strong>Diagramme:</strong> Vergleiche im Stunden- und Monatsverlauf, wie viel Strom durch die Hindernisse verloren geht.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script imports -->
+    <script src="solar.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
